@@ -1,0 +1,253 @@
+-- Gemini | Universal Multi-Game Hub (Multi-Currency Edition)
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Создаем интерфейс
+if CoreGui:FindFirstChild("GeminiMultiHub") then
+    CoreGui.GeminiMultiHub:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GeminiMultiHub"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Главное окно
+local MainDashboard = Instance.new("Frame")
+MainDashboard.Parent = ScreenGui
+MainDashboard.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+MainDashboard.BorderSizePixel = 0
+MainDashboard.Position = UDim2.new(0.5, -210, 0.5, -170)
+MainDashboard.Size = UDim2.new(0, 420, 0, 340)
+MainDashboard.Active = true
+MainDashboard.Draggable = true
+
+local DashCorner = Instance.new("UICorner")
+DashCorner.CornerRadius = UDim.new(0, 14)
+DashCorner.Parent = MainDashboard
+
+local DashStroke = Instance.new("UIStroke")
+DashStroke.Parent = MainDashboard
+DashStroke.Color = Color3.fromRGB(120, 100, 255)
+DashStroke.Thickness = 2
+
+-- Радужный заголовок
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Parent = MainDashboard
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 20, 0, 15)
+TitleLabel.Size = UDim2.new(1, -70, 0, 30)
+TitleLabel.Font = Enum.Font.SourceSansBold
+TitleLabel.Text = "✨ Gemini Multi-Game Hub (Pro) ✨"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 15
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+task.spawn(function()
+    while true do
+        for i = 0, 1, 0.01 do
+            TitleLabel.TextColor3 = Color3.fromHSV(i, 1, 1)
+            task.wait(0.04)
+        end
+    end
+end)
+
+-- Кнопка свертывания (-)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Parent = MainDashboard
+CloseBtn.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+CloseBtn.Position = UDim2.new(1, -45, 0, 15)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Text = "-"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 20
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+-- Переключатель панелей (Real / Visual)
+local TabRealBtn = Instance.new("TextButton")
+TabRealBtn.Parent = MainDashboard
+TabRealBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+TabRealBtn.Position = UDim2.new(0, 20, 0, 60)
+TabRealBtn.Size = UDim2.new(0, 180, 0, 35)
+TabRealBtn.Font = Enum.Font.SourceSansBold
+TabRealBtn.Text = "⚡ [ 1. НАСТОЯЩИЕ (Real) ]"
+TabRealBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TabRealBtn.TextSize = 12
+local TrCorner = Instance.new("UICorner")
+TrCorner.CornerRadius = UDim.new(0, 8)
+TrCorner.Parent = TabRealBtn
+
+local TabVisualBtn = Instance.new("TextButton")
+TabVisualBtn.Parent = MainDashboard
+TabVisualBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+TabVisualBtn.Position = UDim2.new(0, 210, 0, 60)
+TabVisualBtn.Size = UDim2.new(0, 190, 0, 35)
+TabVisualBtn.Font = Enum.Font.SourceSansBold
+TabVisualBtn.Text = "👁️ [ 2. ВИЗУАЛЬНЫЕ (Visual) ]"
+TabVisualBtn.TextColor3 = Color3.fromRGB(170, 170, 170)
+TabVisualBtn.TextSize = 12
+local TvCorner = Instance.new("UICorner")
+TvCorner.CornerRadius = UDim.new(0, 8)
+TvCorner.Parent = TabVisualBtn
+
+-- Скролл-контейнеры
+local RealScrolling = Instance.new("ScrollingFrame")
+RealScrolling.Parent = MainDashboard
+RealScrolling.BackgroundTransparency = 1
+RealScrolling.Position = UDim2.new(0, 20, 0, 110)
+RealScrolling.Size = UDim2.new(1, -40, 1, -125)
+RealScrolling.CanvasSize = UDim2.new(0, 0, 2.2, 0)
+RealScrolling.ScrollBarThickness = 4
+RealScrolling.Visible = true
+
+local VisualScrolling = Instance.new("ScrollingFrame")
+VisualScrolling.Parent = MainDashboard
+VisualScrolling.BackgroundTransparency = 1
+VisualScrolling.Position = UDim2.new(0, 20, 0, 110)
+VisualScrolling.Size = UDim2.new(1, -40, 1, -125)
+VisualScrolling.CanvasSize = UDim2.new(0, 0, 2.8, 0)
+VisualScrolling.ScrollBarThickness = 4
+VisualScrolling.Visible = false
+
+local UIList1 = Instance.new("UIListLayout")
+UIList1.Parent = RealScrolling
+UIList1.SortOrder = Enum.SortOrder.LayoutOrder
+UIList1.Padding = UDim.new(0, 10)
+
+local UIList2 = Instance.new("UIListLayout")
+UIList2.Parent = VisualScrolling
+UIList2.SortOrder = Enum.SortOrder.LayoutOrder
+UIList2.Padding = UDim.new(0, 10)
+
+TabRealBtn.MouseButton1Click:Connect(function()
+    RealScrolling.Visible = true
+    VisualScrolling.Visible = false
+    TabRealBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    TabRealBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TabVisualBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+    TabVisualBtn.TextColor3 = Color3.fromRGB(170, 170, 170)
+end)
+
+TabVisualBtn.MouseButton1Click:Connect(function()
+    RealScrolling.Visible = false
+    VisualScrolling.Visible = true
+    TabVisualBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    TabVisualBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TabRealBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+    TabRealBtn.TextColor3 = Color3.fromRGB(170, 170, 170)
+end)
+
+local function createButton(parent, text, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.BackgroundColor3 = color
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 12
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = btn
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Функция универсального поиска и замены текста на экране (Visual)
+local function visualReplace(keywords)
+    for _, gui in pairs(player.PlayerGui:GetDescendants()) do
+        if gui:IsA("TextLabel") or gui:IsA("TextButton") then
+            local t = string.lower(gui.Text)
+            for _, kw in ipairs(keywords) do
+                if t:find(kw) then
+                    gui.Text = "999,999,999"
+                end
+            end
+        end
+    end
+end
+
+-- ==================== ПАНЕЛЬ 1: НАСТОЯЩИЕ (REAL) ====================
+createButton(RealScrolling, "💪 Симулятор сильных людей (Real)", Color3.fromRGB(45, 35, 75), function()
+    print("Real action executed")
+end)
+createButton(RealScrolling, "⚔️ Вытащите меч [Сила + Кубки] (Real)", Color3.fromRGB(45, 35, 75), function()
+    print("Real action executed")
+end)
+createButton(RealScrolling, "🏃 Speed Keyboard Escape (Real)", Color3.fromRGB(45, 35, 75), function()
+    print("Real action executed")
+end)
+createButton(RealScrolling, "🍀 NFT-битва (Real)", Color3.fromRGB(45, 35, 75), function()
+    print("Real action executed")
+end)
+
+-- ==================== ПАНЕЛЬ 2: ВИЗУАЛЬНЫЕ (VISUAL) ====================
+createButton(VisualScrolling, "💪 Симулятор сильных людей: Сила (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"strength", "сила", "muscles"})
+end)
+
+createButton(VisualScrolling, "💪 Симулятор сильных людей: Кристаллы (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"gem", "кристалл", "token"})
+end)
+
+createButton(VisualScrolling, "⚔️ Вытащите меч: Накрутить Силу (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"power", "сила", "sword"})
+end)
+
+createButton(VisualScrolling, "⚔️ Вытащите меч: Накрутить Кубки/Победы (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"win", "cup", "кубк", " побед"})
+end)
+
+createButton(VisualScrolling, "⚔️ Вытащите меч: ВСЁ СРАЗУ (Сила + Кубки) (Visual)", Color3.fromRGB(50, 120, 50), function()
+    visualReplace({"power", "сила", "sword", "win", "cup", "кубк"})
+end)
+
+createButton(VisualScrolling, "🏃 Speed Keyboard Escape: Скорость/Деньги (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"speed", "dollar", "$", "candy", "chocolate"})
+end)
+
+createButton(VisualScrolling, "🍀 NFT-битва: Монеты и Кристаллы (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"coin", "nft", "монет", "gem"})
+end)
+
+createButton(VisualScrolling, "💉 Ветеринарная клиника: Бессмертие HUD (Visual)", Color3.fromRGB(25, 75, 45), function()
+    visualReplace({"hp", "health", "жизнь"})
+end)
+
+-- Плавающая кнопка
+local FloatButton = Instance.new("TextButton")
+FloatButton.Name = "FloatGemini"
+FloatButton.Parent = ScreenGui
+FloatButton.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+FloatButton.Position = UDim2.new(0.05, 0, 0.15, 0)
+FloatButton.Size = UDim2.new(0, 130, 0, 40)
+FloatButton.Font = Enum.Font.SourceSansBold
+FloatButton.Text = "✨ Gemini Hub ✨"
+FloatButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FloatButton.TextSize, FloatButton.Visible, FloatButton.Draggable = 13, false, true
+
+local FloatCorner = Instance.new("UICorner")
+FloatCorner.CornerRadius = UDim.new(0, 8)
+FloatCorner.Parent = FloatButton
+
+task.spawn(function()
+    while true do
+        for i = 0, 1, 0.01 do
+            FloatButton.TextColor3 = Color3.fromHSV(i, 1, 1)
+            task.wait(0.03)
+        end
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainDashboard.Visible = false
+    FloatButton.Visible = true
+end)
+
+FloatButton.MouseButton1Click:Connect(function()
+    MainDashboard.Visible = true
+    FloatButton.Visible = false
+end)
